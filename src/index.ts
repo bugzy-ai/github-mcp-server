@@ -21,13 +21,12 @@ import {
   CommitDetailSchema,
   CompareResponseSchema,
 } from './schemas.js';
+import { logger } from './logger.js';
 
 dotenv.config();
 
 if (!process.env.GITHUB_TOKEN) {
-  console.error(
-    'GITHUB_TOKEN is not set. Please set it in your environment or .env file.'
-  );
+  // Exit silently - MCP protocol doesn't allow stderr output
   process.exit(1);
 }
 
@@ -195,7 +194,7 @@ function createServer(): Server {
           throw new Error(`Unknown tool: ${request.params.name}`);
       }
     } catch (error) {
-      console.error('Error handling request:', error);
+      logger.error('[handler]', 'Error handling request:', error);
       const errorMessage =
         error instanceof Error ? error.message : 'Unknown error occurred';
       throw new Error(errorMessage);
@@ -209,7 +208,7 @@ async function runStdioServer() {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('GitHub MCP Server running on stdio');
+  logger.log('[server]', 'GitHub MCP Server running on stdio');
 }
 
 async function main() {
@@ -217,6 +216,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Fatal error in main():', error);
+  logger.error('[main]', 'Fatal error:', error);
   process.exit(1);
 });
